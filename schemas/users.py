@@ -4,8 +4,7 @@ def userEntity(item)->dict:
         "firstname":item["firstname"],
         "lastname":item["lastname"],
         "username":item["username"],
-        "email":item["email"],
-        "password":item["password"]
+        "email":item["email"]
     }
     
 def usersEntity(items)->list:

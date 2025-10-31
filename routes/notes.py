@@ -1,11 +1,13 @@
 from models.notes import Note
-from fastapi import APIRouter,Request,HTTPException
+from fastapi import APIRouter,Request,HTTPException,Depends
 from config.db import conn
 from schemas.notes import noteEntity,notesEntity
 from bson import ObjectId
 from bson.errors import InvalidId
 from models.notes import Note
 from fastapi.responses import JSONResponse
+from routes.users import get_current_user
+from models.users import UserInDB
 
 note=APIRouter()
 
@@ -25,7 +27,7 @@ def add_note(note:Note):
 
 
 @note.get("/")
-def get_notes(request:Request):
+def get_notes(request:Request,current_user: UserInDB = Depends(get_current_user)):
     try:
         docs=conn["fastapp"]["notes"].find({})
         newDocs=[]
