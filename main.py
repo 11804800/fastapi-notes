@@ -1,14 +1,26 @@
 from typing import Union
-
+from dotenv import load_dotenv
 from fastapi import FastAPI,Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from routes.notes import note
 from routes.users import users
+import os
+
+
+load_dotenv()
+
+mongodb_uri = os.getenv("MONGODB_URI")
 
 app = FastAPI()
 app.mount("/static",StaticFiles(directory="static"),name="static")   
 templates=Jinja2Templates(directory="templates")
+
+
+origins=[
+    "http://localhost:3000",
+    "http://localhost:3001"
+]
 
 
 @app.get("/")

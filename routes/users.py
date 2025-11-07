@@ -1,5 +1,5 @@
 from typing import Union
-from fastapi import APIRouter, Request, HTTPException, Depends
+from fastapi import APIRouter, Request, HTTPException, Depends,File,UploadFile
 from models.users import User, UserInDB, Token
 from schemas.users import userEntity, usersEntity
 from fastapi.responses import JSONResponse
@@ -10,6 +10,7 @@ from datetime import datetime, timedelta
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from bson import ObjectId
 from bson.errors import InvalidId
+import os
 
 # Constants
 SECRET_KEY = "a-string-secret-at-least-256-bits-long" 
@@ -74,7 +75,8 @@ def userSerialize(item)->dict:
         "lastname":item.lastname,
         "username":item.username,
         "email":item.email,
-        "password":item.password
+        "password":item.password,
+        "profile":item.profile
     }
 
 @users.get("/me")
@@ -96,7 +98,8 @@ def get_user(request: Request):
                 "username": doc["username"],
                 "firstname": doc["firstname"],
                 "lastname": doc["lastname"],
-                "email": doc["email"]
+                "email": doc["email"],
+                "profile":doc.get("profile","")
             })
         return JSONResponse(status_code=200, content={"data": result})
     except Exception as e:
@@ -147,6 +150,19 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
     )
     return {"access_token": access_token, "token_type": "bearer"}
 
+@users.put("/upload/image")
+async def Update_image(image:UploadFile=File(...),current_user:UserInDB=Depends(get_current_user)):
+    try:
+        contents=await image.read()
+        with open(f"uploaded_{image.filename}","wb") as f:
+            f.write(contents)
+        result = conn["fastapp"]["users"].update_one(
+            {"username": current_user.username},
+            {"$set": {"profile": image.filename}}
+            )
+        return JSONResponse(status_code=201,content={"message":image.filename})
+    except Exception as e:
+        return JSONResponse(status_code=500,content={"error":str(e)})
 
 @users.delete("/")
 def delete_user(request: Request):

@@ -1,4 +1,4 @@
 from pymongo import MongoClient
-
-MONGO_URL="mongodb://localhost:27017/"
-conn=MongoClient(MONGO_URL)
+import os
+mongodb_uri = os.getenv("MONGODB_URI")
+conn=MongoClient(mongodb_uri)

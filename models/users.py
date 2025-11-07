@@ -7,6 +7,7 @@ class User(BaseModel):
     email: str
     username: str
     password: str
+    profile: Optional[str] = None
 
 class UserInDB(User):
     password:str
