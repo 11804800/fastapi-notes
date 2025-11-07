@@ -6,6 +6,7 @@ from fastapi.templating import Jinja2Templates
 from routes.notes import note
 from routes.users import users
 import os
+from starlette.middleware.cors import CORSMiddleware
 
 
 load_dotenv()
@@ -22,6 +23,13 @@ origins=[
     "http://localhost:3001"
 ]
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,           
+    allow_credentials=True,           
+    allow_methods=["*"],              
+    allow_headers=["*"],
+)
 
 @app.get("/")
 def get_home(request:Request):
